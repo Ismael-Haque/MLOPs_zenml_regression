@@ -4,9 +4,14 @@ from zenml import step
 from sklearn.base import RegressorMixin
 from sklearn.linear_model import LinearRegression, Ridge, SGDRegressor
 from steps.config import ModelConfig
+import mlflow
+
+from zenml.client import Client
+
+experiment_tracker = Client().active_stack.experiment_tracker
 
 
-@step
+@step(experiment_tracker=experiment_tracker)
 def train(df: pd.DataFrame) -> RegressorMixin:
     """
     Docstring for train
@@ -22,12 +27,15 @@ def train(df: pd.DataFrame) -> RegressorMixin:
 
         config = ModelConfig()
         if config.model_name == "LinearRegression":
+            mlflow.sklearn.autolog()
             model = LinearRegression()
             logging.info(f"Instantiated model: {config.model_name}")
         elif config.model_name == "Ridge":
+            mlflow.sklearn.autolog()
             model = Ridge()
             logging.info(f"Instantiated model: {config.model_name}")
         elif config.model_name == "SGDRegressor":
+            mlflow.sklearn.autolog()
             model = SGDRegressor()
             logging.info(f"Instantiated model: {config.model_name}")
         model.fit(X=X_train, y=y_train)

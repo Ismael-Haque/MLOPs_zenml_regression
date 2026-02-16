@@ -7,8 +7,13 @@ from sklearn.metrics import mean_squared_error
 from steps.ingest_data import ingest_data
 from steps.preproces_data import preprocess
 
+from zenml.client import Client
+import mlflow
 
-@step
+experiment_tracker = Client().active_stack.experiment_tracker
+
+
+@step(experiment_tracker=experiment_tracker)
 def evaluate(model: RegressorMixin) -> float:
     """
     Docstring for evaluate
@@ -28,6 +33,7 @@ def evaluate(model: RegressorMixin) -> float:
         y_pred = model.predict(df)
         logging.info("prediction for evaluation completed")
         mse = mean_squared_error(y, y_pred)
+        mlflow.log_metric("mse", mse)
         logging.info(f"mse for test data: {mse}")
         return mse
     except Exception as e:

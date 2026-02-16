@@ -1,0 +1,29 @@
+artifact_path: /home/ismael/workstation/regression_mlops/mlruns/0/models/m-149db184d8a74264adcc8420f2ff94da/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.pkl
+    predict_fn: predict
+    python_version: 3.12.12
+  sklearn:
+    code: null
+    pickled_model: model.pkl
+    serialization_format: cloudpickle
+    sklearn_version: 1.8.0
+    skops_trusted_types: null
+is_signature_from_type_hint: false
+mlflow_version: 3.9.0
+model_id: m-149db184d8a74264adcc8420f2ff94da
+model_size_bytes: 525
+model_uuid: m-149db184d8a74264adcc8420f2ff94da
+prompts: null
+run_id: 3238b5cabdbe494d9161b62ae020f888
+signature:
+  inputs: '[{"type": "double", "name": "x", "required": true}]'
+  outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "float64", "shape": [-1]}}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-02-16 05:18:26.375016'
