@@ -184,3 +184,70 @@ if __name__ == "__main__":
 # Install `pip` then run the following commands to run the whole pipeline
 - first launch the dashboard locally `zenml login --local`
 - run `python run_pipeline.py` to run the whole training pipeline
+
+# Create a *config.py* file inside *steps* directory
+```python
+from pydantic import BaseModel
+
+class ModelConfig(BaseModel):
+    model_name: str = "LinearRegression"
+```
+### changes in *training_pipeline.py*
+```python
+from zenml import pipeline
+from steps.ingest_data import ingest_data
+from steps.preproces_data import preprocess
+from steps.model_train import train
+from steps.evaluate_model import evaluate
+
+
+@pipeline(enable_cache=True) # newly added to enable caching
+def train_pipeline():
+    df = ingest_data()
+    df = preprocess(df)
+    model = train(df)
+    mse = evaluate(model)
+```
+
+### changes in *model_train.py*
+```python
+import logging
+import pandas as pd
+from zenml import step
+from sklearn.base import RegressorMixin
+from sklearn.linear_model import LinearRegression, Ridge, SGDRegressor
+from steps.config import ModelConfig
+
+
+@step
+def train(df: pd.DataFrame) -> RegressorMixin:
+    """
+    Docstring for train
+
+    :param df: Description
+    :type df: pd.DataFrame
+    :return: Description
+    :rtype: RegressorMixin
+    """
+    try:
+        X_train = df["x"].to_frame()
+        y_train = df["y"]
+
+        config = ModelConfig()
+        if config.model_name == "LinearRegression":
+            model = LinearRegression()
+            logging.info(f"Instantiated model: {config.model_name}")
+        elif config.model_name == "Ridge":
+            model = Ridge()
+            logging.info(f"Instantiated model: {config.model_name}")
+        elif config.model_name == "SGDRegressor":
+            model = SGDRegressor()
+            logging.info(f"Instantiated model: {config.model_name}")
+        model.fit(X=X_train, y=y_train)
+        logging.info("training complete")
+        return model
+    except Exception as e:
+        logging.error(e)
+        raise e
+
+```
